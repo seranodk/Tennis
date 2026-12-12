@@ -350,11 +350,11 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
       <div class="card"><h3>TASTATUR OG CONTROLLER</h3>
         <div class="keys">
           <kbd>Piletaster</kbd><span>Løb og sigt (WASD virker også)</span>
-          <kbd>Shift</kbd><span>B – Hårdt slag</span>
-          <kbd>-</kbd><span>Y – Lob</span>
+          <kbd>Æ</kbd><span>B – Hårdt slag (Shift virker også)</span>
+          <kbd>Ø</kbd><span>Y – Lob (- virker også)</span>
           <kbd>P · Esc</kbd><span>Pause</span>
           <kbd>F</kbd><span>Fuld skærm</span>
-          <kbd>2 spillere</kbd><span>Player 1: piletaster + højre Shift (hårdt) / - (lob). Player 2: WASD + G eller venstre Shift (hårdt) / H (lob). To controllere virker også; på mobil får Player 2 knapper i toppen.</span>
+          <kbd>2 spillere</kbd><span>Player 1: piletaster + Æ (hårdt) / Ø (lob). Player 2: WASD + G eller venstre Shift (hårdt) / H (lob). To controllere virker også; på mobil får Player 2 knapper i toppen.</span>
           <kbd>Gamepad</kbd><span>Stik/d-pad, knapperne som på en SNES-pad, Start = pause</span>
         </div>
       </div>
@@ -874,13 +874,13 @@ const mkIn=()=>({x:0,y:0,kx:0,ky:0,tx:0,ty:0,gx:0,gy:0});
 const IN=[mkIn(),mkIn()],inp=IN[0];
 const keys=new Set();const held=[{flat:0,lob:0},{flat:0,lob:0}];
 // Player 1: arrows + Shift (hard shot) + '-' (lob). On a Danish keyboard the '-' key reports Slash.
-const KEYMAP={ShiftLeft:'flat',ShiftRight:'flat',Minus:'lob',Slash:'lob',NumpadSubtract:'lob',KeyJ:'flat',Space:'flat',KeyK:'lob'};
+const KEYMAP={Semicolon:'flat',Quote:'lob',ShiftLeft:'flat',ShiftRight:'flat',Minus:'lob',Slash:'lob',NumpadSubtract:'lob',KeyJ:'flat',Space:'flat',KeyK:'lob'};
 // two players on one keyboard: P1 = arrows + right Shift / '-', P2 = WASD + G / H
-const KEYMAP2={ShiftRight:[0,'flat'],Minus:[0,'lob'],Slash:[0,'lob'],NumpadSubtract:[0,'lob'],Enter:[0,'flat'],KeyG:[1,'flat'],ShiftLeft:[1,'flat'],KeyH:[1,'lob']};
+const KEYMAP2={Semicolon:[0,'flat'],Quote:[0,'lob'],ShiftRight:[0,'flat'],Minus:[0,'lob'],Slash:[0,'lob'],NumpadSubtract:[0,'lob'],Enter:[0,'flat'],KeyG:[1,'flat'],ShiftLeft:[1,'flat'],KeyH:[1,'lob']};
 const twoP=()=>!!(S&&S.twoP&&S.mode==='play');
 function keyShot(code){if(twoP()){const m=KEYMAP2[code];return m?{i:m[0],t:m[1]}:null;}const t=KEYMAP[code];return t?{i:0,t}:null;}
 addEventListener('keydown',e=>{
-  if(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Minus')e.preventDefault();
+  if(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Minus'||e.code==='Semicolon'||e.code==='Quote')e.preventDefault();
   
   if(INTRO){skipIntro();return;}
   if(e.repeat)return;
