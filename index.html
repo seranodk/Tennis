@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tennis">
-<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.0)">
+<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.1)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Tennis v5.0</title>
+<title>Tennis v5.1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -133,7 +133,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 .card.compact .opts{gap:8px}
 .card.compact .opt{grid-template-columns:1fr;gap:4px}
 .card.compact .opt label{font-size:12px}
-.card.compact .seg button{padding:6px 6px;font-size:12px;min-width:44px}
+.card.compact .seg button{padding:6px 6px;font-size:12px;min-width:44px;white-space:pre-line;line-height:1.25}
 .row2.compact .mbtn{padding:10px 14px;font-size:14px}
 #sSettings .wrap{gap:10px}
 .tours{display:grid;gap:8px}
@@ -395,7 +395,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 <script>
 'use strict';
 /* ================= constants ================= */
-const VERSION='v5.0';
+const VERSION='v5.1';
 const HL=11.885, SW=4.115, DW=5.485, SL=6.40, NETC=0.914, NETP=1.07, POST=6.40, G=9.8, BR=0.033;
 const SURF={
   hard:{name:'Hardcourt',e:.74,f:.84,court:[50,104,178],alt:[47,99,170],out:[58,124,84],out2:[54,117,79],line:[244,247,250],noise:7},
@@ -1619,7 +1619,7 @@ function updateBoard(){
     const sets=sc.sets.map(s=>'<span class="old">'+s[i]+'</span>').join('')+'<span>'+sc.g[i]+'</span>';
     html+='<div class="row'+(S.server===i?' serving':'')+'"><span class="srv"></span><span class="nm">'+nm(i).toUpperCase()+'</span><span class="sets">'+sets+'</span><span class="pts">'+ptStr(i)+'</span></div>';
   }
-  html+='<div class="tag">'+(S.cfg.tourName?S.cfg.tourName.toUpperCase()+' · '+RNAMES[S.cfg.round].toUpperCase():SURF[S.surface].name.toUpperCase())+(sc.tb?' · TIEBREAK':'')+(S.serveNo===2&&S.state!=='rally'?' · 2. SERV':'')+'</div>';
+  html+='<div class="tag">'+(S.cfg.tourName?S.cfg.tourName.toUpperCase()+' · '+RNAMES[S.cfg.round].toUpperCase():(SURF[S.surface].name+' · '+placeOf(S.venue)).toUpperCase())+(sc.tb?' · TIEBREAK':'')+(S.serveNo===2&&S.state!=='rally'?' · 2. SERV':'')+'</div>';
   if(html!==S.boardKey){S.boardKey=html;$('#board').innerHTML=html;}
 }
 
@@ -1822,7 +1822,7 @@ const DRILLS={
   rally:{name:'Lange dueller',desc:'Hold duellen i gang mod en stabil træningspartner. 3 forsøg, din længste duel tæller.',n:3,unit:'slag i træk'}};
 function openTrain(){
   const L=realList(CFG.sex),me=L[clamp(CFG.exMe[CFG.sex]|0,0,63)];
-  $('#trainWho').textContent='Du træner som '+me.name+' ('+(CFG.sex==='m'?'herrer':'damer')+') – samme spiller som i Opvisning. Underlag: '+SURF[courtOf(CFG.court).surface].name+'.';
+  $('#trainWho').textContent='Du træner som '+me.name+' ('+(CFG.sex==='m'?'herrer':'damer')+') – samme spiller som i Opvisning. Underlag: '+SURF[courtOf(CFG.court).surface].name+' ('+placeOf(courtOf(CFG.court).venue)+').';
   const el=$('#trainList');el.innerHTML='';const best=(PROG.train||{});
   for(const k of Object.keys(DRILLS)){const d=DRILLS[k],b=document.createElement('button');b.className='tour';
     b.innerHTML='<span class="sw" style="background:#ffc53d"></span><span><b>'+d.name+'</b><i>'+d.desc+'</i></span><span class="cup">'+(best[k]!=null?'REKORD '+best[k]:'')+'</span>';
@@ -2008,7 +2008,9 @@ function pickStart(){if(WIZ.phase!=='ready')return;CFG.exMe[CFG.sex]=WIZ.me;CFG.
 // back: from the player list you start over with Player 1; from Player 1 you go back to men/women
 $('#bPickBack').onclick=()=>{if(WIZ.step===0)show('sModes');else if(WIZ.phase!=='me'){WIZ.phase='me';WIZ.me=-2;WIZ.opp=-2;WIZ.cur=-1;buildPick();}else wizard(0);};
 $('#bPickGo').onclick=pickStart;
-function courtOf(k){const m={rg:'clay',wim:'grass',uso:'hard'};return {venue:'std',surface:m[k]||k||'hard'};}
+/* every surface is played in the stadium of its Grand Slam */
+function courtOf(k){const m={rg:'clay',wim:'grass',uso:'hard'},surface=m[k]||k||'hard',sl=SLAMS.find(q=>q.surf===surface);return {venue:sl?sl.ven:'std',surface};}
+function placeOf(v){const sl=SLAMS.find(q=>q.ven===v);return sl?(v==='wim'?'Wimbledon':sl.city):'';}
 function quickMatch(){
   const sex=Math.random()<.5?'m':'w',L=realList(sex),a=(Math.random()*32)|0;let b=(Math.random()*31)|0;if(b>=a)b++;
   TOUR=null;CFG.sex=sex;
@@ -2053,7 +2055,7 @@ function buildSettings(){
   const m=$('#optsMatch');m.innerHTML='';
   m.appendChild(seg('Sæt (opvisning og hurtig kamp)','sets',[[1,'1 sæt'],[3,'Bedst af 3'],[5,'Bedst af 5']]));
   m.appendChild(seg('Partier pr. sæt','games',[[2,'2'],[4,'4'],[6,'6']]));
-  m.appendChild(seg('Underlag','court',[['hard','Hard'],['ao','Blå hard'],['clay','Grus'],['grass','Græs']]));
+  m.appendChild(seg('Underlag','court',[['hard','Hard\nNew York'],['ao','Blå hard\nMelbourne'],['clay','Grus\nParis'],['grass','Græs\nWimbledon']]));
   const p=$('#optsPlay');p.innerHTML='';
   p.appendChild(seg('Niveau','level',[[1,'Let'],[2,'Normal'],[3,'Svær'],[4,'Pro']]));
   p.appendChild(seg('Pointtavle','board',[['full','Fuld'],['mini','Minimal']]));
@@ -2077,7 +2079,7 @@ function buildSetup(){
     fillPlist($('#pMe'),L,CFG.exMe[sx],-1,i=>{CFG.exMe[sx]=i;if(CFG.exOpp[sx]===i)CFG.exOpp[sx]=-1;save();buildSetup();},false);
     fillPlist($('#pOpp'),L,CFG.exOpp[sx],CFG.exMe[sx],i=>{CFG.exOpp[sx]=i;save();buildSetup();},true);
     $('#exMeH').textContent='DU SPILLER SOM · '+(sx==='m'?'ATP':'WTA')+' TOP 64';
-    $('#setupNote').textContent=SURF[courtOf(CFG.court).surface].name+' · '+['','Let','Normal','Svær','Pro'][CFG.level]+' · '+(CFG.sets===1?'1 sæt':'bedst af '+CFG.sets+' sæt')+' · '+CFG.games+' partier. Ændres under Indstillinger.';
+    $('#setupNote').textContent=SURF[courtOf(CFG.court).surface].name+' ('+placeOf(courtOf(CFG.court).venue)+') · '+['','Let','Normal','Svær','Pro'][CFG.level]+' · '+(CFG.sets===1?'1 sæt':'bedst af '+CFG.sets+' sæt')+' · '+CFG.games+' partier. Ændres under Indstillinger.';
     $('#bStart').firstChild.textContent='Start kamp ';
   }
 }
