@@ -1,4 +1,4 @@
-<title>Tennis v5.2</title>
+<title>Tennis v5.3</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -378,7 +378,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 <script>
 'use strict';
 /* ================= constants ================= */
-const VERSION='v5.2';
+const VERSION='v5.3';
 const HL=11.885, SW=4.115, DW=5.485, SL=6.40, NETC=0.914, NETP=1.07, POST=6.40, G=9.8, BR=0.033;
 const SURF={
   hard:{name:'Hardcourt',e:.74,f:.84,court:[50,104,178],alt:[47,99,170],out:[58,124,84],out2:[54,117,79],line:[244,247,250],noise:7},
@@ -1244,10 +1244,12 @@ function canHit(p){
 function hawkShow(){if(S.hk&&S.hk.close&&S.mode==='play'&&!S.train){S.hawk=Object.assign({},S.hk);}}
 /* which stroke fits the ball: z = height, dx = distance to the side, vol = before the bounce. Only looks; the ball does not care */
 function strokeKind(p,type,z,dx,vol,out=0){const own=p.hand*(p.ch.left?-1:1)>0,k=own?'fh':p.ch.oneh?'oh':'bh';
-  if(type==='smash')return 'sm';
+  if(type==='smash')return own?'sm':k+'high';   // an overhead only on the racket side; on the other side a high backhand
   return k+(vol&&Math.abs(p.y)<HL-2?'vol':dx>.98||(dx>.6&&out>(p.ai?2.6:1.5))?'wide':type==='lob'?'lob':z<.5?'low':z>1.5?'high':'');}
-function guessStroke(p,type){const b=S.ball;if(b.held||b.lastHitter===p.side||b.vy*p.side<=0)return p.gk||strokeKind(p,type,1,0,false);
+function guessStroke(p,type){const b=S.ball;if(b.held||b.lastHitter===p.side||b.vy*p.side<=0)return p.gk||strokeKind(p,type==='smash'?'flat':type,1,0,false);
   const now=performance.now();if(p.gk&&now-p.gt<90)return p.gk;const c=simCopy(b);let n=0;while((c.y-p.y)*p.side<-.12&&n++<150&&c.bounces<2)stepBall(c,1/90,null,S.surface);
+  const vol=c.bounces===0;type=c.z>2.25&&(vol||c.z>2.6)?'smash':type==='smash'?'flat':type;   // judged where the ball will be met, not where it is now
+  if(p.ai&&p.plan)p.hand=(p.plan.bx-p.plan.x)*-p.side>=0?1:-1;   // the side he is really running to take it on
   p.gt=now;return p.gk=strokeKind(p,type,c.z,n<22?Math.abs(c.x-p.x-p.vx*n/90):0,c.bounces===0,n<14?p.vx*Math.sign(c.x-p.x):0);}
 function startAnim(p,kind,from,dur){p.anim={kind,from,t:0,dur};p.swing=0;}
 function doHit(p,type,err,hold,fromSwing){
@@ -1305,7 +1307,7 @@ function doHit(p,type,err,hold,fromSwing){
   if(netErr){const tn=-b.y/v[1];if(tn>0){const xn=b.x+v[0]*tn;v[2]=(netH(xn)-.18-b.z+.5*sh.g*tn*tn)/tn;}}
   S.hk=null;
   b.vx=v[0];b.vy=v[1];b.vz=v[2];b.g=sh.g;b.ax=0;b.spin=type==='smash'?'flat':type==='flat'?'top':type;b.bounces=0;b.lastHitter=p.side;b.serve=false;b.netcord=false;b.netHit=false;
-  if(type==='smash')startAnim(p,'sm',1,.5);else{const k=strokeKind(p,type,hz,hdx,volley,p.vx*Math.sign(b.x-p.x));startAnim(p,k,2,.38);p.gk=null;
+  if(type==='smash'&&strokeKind(p,type,hz,hdx,volley)==='sm')startAnim(p,'sm',1.6,.42);else{const k=strokeKind(p,type,hz,hdx,volley,p.vx*Math.sign(b.x-p.x));startAnim(p,k,2,.38);p.gk=null;
     if(/wide$/.test(k)&&S.surface==='clay'){const v=Math.hypot(p.vx,p.vy);puff(p.x,p.y,10,p.vx,p.vy,.9);if(v>1)addMark({x:p.x-p.vx*.1,y:p.y-p.vy*.1,a:Math.atan2(p.vy,p.vx),l:.7+Math.random()*.4,slide:1});}}
   S.rally++;
   for(const q of S.players){q.plan=null;q.react=0;q.assistPlan=null;}
@@ -1741,7 +1743,6 @@ function frameFor(p){
   if(isSrv&&S.state==='serve_ready'&&arrived(p)){const t=S.bounceT||0;
     if(t<(S.bounceN||2)*.5){const ph=(t%.5)/.5,dn=ph<.5?Math.min(1,ph/.22):Math.min(1,(1-ph)/.3);return getFrame(sp,'bo|'+Math.round(clamp(dn,0,1)*4));}   // the hand pushes the ball down and meets it on the way up
     return getFrame(sp,'bo|0');}
-  if(p.charge||(p.armed&&!p.armed.serve)){if(b.lastHitter!==p.side&&!b.held&&(b.z>2||(b.vz>0&&b.z>1.4&&Math.abs(p.y)<8)))return getFrame(sp,'sm|0');}
   if(p.charge)return stroke(guessStroke(p,p.charge.type),Math.min(0,-1+p.charge.t/.13));
   if(p.armed&&!p.armed.serve){let tc=9;if(b.lastHitter!==p.side&&b.vy*p.side>0)tc=(p.y-b.y)/b.vy;
     return stroke(guessStroke(p,p.armed.type),tc<.32?clamp(1.5-tc/.32*1.5,0,1.5):0);}
