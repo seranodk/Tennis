@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tennis">
-<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.7)">
+<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.8)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Tennis v5.7</title>
+<title>Tennis v5.8</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -396,7 +396,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 <script>
 'use strict';
 /* ================= constants ================= */
-const VERSION='v5.7';
+const VERSION='v5.8';
 const HL=11.885, SW=4.115, DW=5.485, SL=6.40, NETC=0.914, NETP=1.07, POST=6.40, G=9.8, BR=0.033;
 const SURF={
   hard:{name:'Hardcourt',e:.74,f:.84,court:[50,104,178],alt:[47,99,170],out:[58,124,84],out2:[54,117,79],line:[244,247,250],noise:7},
@@ -1547,7 +1547,7 @@ function onBounce(b){
   if(b.bounces===1)S.land={x:b.x,y:b.y,hit,serve:b.serve};
   if(b.bounces===1&&S.train&&S.train.kind==='corner'&&hit===-1&&S.train.res==null){const Z=trainTarget(S.train),ok=b.y>0&&b.x>=Z.x0&&b.x<=Z.x1&&b.y>=Z.y0&&b.y<=Z.y1;
     S.train.res=ok;call(ok?'RAMT!':(b.y>0&&Math.abs(b.x)<=SW+.045&&b.y<=HL+.045?'INDE, MEN FORBI':'FORBI'),(S.train.hits+(ok?1:0))+' / '+(S.train.done+1));}
-  if(b.bounces===1&&Math.sign(b.y)!==hit&&!b.netHit){const L=lineMargin(b);S.hk=Object.assign(L,{x:b.x,y:b.y,vx:b.vx,vy:b.vy,rally:S.rally,path:hawkPath(),close:Math.abs(L.m)<.1});}
+  if(b.bounces===1&&Math.sign(b.y)!==hit&&!b.netHit){const L=lineMargin(b);S.hk=Object.assign(L,{x:b.x,y:b.y,vx:b.vx,vy:b.vy,rally:S.rally,path:hawkPath(),close:Math.abs(L.m)<.01});}
   if(b.serve&&b.bounces===1){
     const box=hit*S.sideSign;
     const inBox=b.y*(-hit)>=-.03&&Math.abs(b.y)<=SL+.05&&b.x*box>=-.05&&Math.abs(b.x)<=SW+.05;
