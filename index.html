@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tennis">
-<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.5)">
+<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.6)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Tennis v5.5</title>
+<title>Tennis v5.6</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -395,7 +395,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 <script>
 'use strict';
 /* ================= constants ================= */
-const VERSION='v5.5';
+const VERSION='v5.6';
 const HL=11.885, SW=4.115, DW=5.485, SL=6.40, NETC=0.914, NETP=1.07, POST=6.40, G=9.8, BR=0.033;
 const SURF={
   hard:{name:'Hardcourt',e:.74,f:.84,court:[50,104,178],alt:[47,99,170],out:[58,124,84],out2:[54,117,79],line:[244,247,250],noise:7},
@@ -1693,8 +1693,8 @@ function drawHawk(){
   const v=g.createRadialGradient(W/2,Q*.47,Q*.35,W/2,Q*.47,W*.72);v.addColorStop(0,'rgba(4,8,22,0)');v.addColorStop(1,'rgba(4,8,22,.55)');g.fillStyle=v;g.fillRect(0,0,W,Q);
   const fnt='800 ',ff='px "Helvetica Neue", Arial, sans-serif';g.textBaseline='middle';
   g.fillStyle='rgba(8,14,36,.86)';g.fillRect(26*U,24*U,232*U,50*U);g.fillStyle='#ffc53d';g.fillRect(26*U,24*U,7*U,50*U);g.fillStyle='#fff';g.textAlign='left';g.font=fnt+27*U+ff;g.fillText('HAWK-EYE',50*U,50*U);
-  const o=e3((t-2)/.35);if(o>0){const inn=H.m>=0,bw=(inn?300:470)*U,bh=84*U,y=Q-(30*U+bh)*o;g.fillStyle='rgba(6,10,26,.4)';g.fillRect(W/2-bw/2+6*U,y+6*U,bw,bh);g.fillStyle=inn?'#1fae4b':'#e0352b';g.fillRect(W/2-bw/2,y,bw,bh);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(W/2-bw/2,y,bw,bh/2);
-    g.fillStyle='#fff';g.textAlign='center';g.font=fnt+50*U+ff;g.fillText(inn?'INDE':'UDE  '+Math.max(1,Math.round(-H.m*1000))+' MM',W/2,y+bh/2+3*U);}
+  const o=e3((t-2)/.35);if(o>0){const inn=H.m>=0,bw=300*U,bh=84*U,y=Q-(30*U+bh)*o;g.fillStyle='rgba(6,10,26,.4)';g.fillRect(W/2-bw/2+6*U,y+6*U,bw,bh);g.fillStyle=inn?'#1fae4b':'#e0352b';g.fillRect(W/2-bw/2,y,bw,bh);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(W/2-bw/2,y,bw,bh/2);
+    g.fillStyle='#fff';g.textAlign='center';g.font=fnt+50*U+ff;g.fillText(inn?'INDE':'UDE',W/2,y+bh/2+3*U);}
 }
 function render(){
   const g=lx;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
