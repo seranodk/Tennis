@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tennis">
-<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.9)">
+<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v6.0)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Tennis v5.9</title>
+<title>Tennis v6.0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,20 +39,20 @@ button:focus-visible{outline:2px solid var(--led);outline-offset:2px}
 #hud{position:absolute;top:0;left:0;right:0;pointer-events:none;
   padding-top:calc(var(--st) + 8px);padding-left:max(12px,var(--sl));padding-right:max(12px,var(--sr));
   display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-#board{background:#05081a;border:2px solid #24306a;border-radius:4px;padding:5px 8px;
-  font-family:var(--f-pixel);font-size:12px;line-height:1.35;color:var(--led);font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #000a;box-sizing:border-box;flex:none;width:calc(196px + var(--ns,1)*16px);max-width:calc(100vw - 124px)}
+#board{background:#05081a;border:2px solid #24306a;border-radius:4px;padding:4px 7px;
+  font-family:var(--f-pixel);font-size:11px;line-height:1.3;color:var(--led);font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #000a;box-sizing:border-box;flex:none;width:var(--bw,168px);max-width:calc(100vw - 124px)}
 #hud.mid #board{max-width:calc(100vw - 80px)}
 #board.mini{width:auto;background:none;border:none;box-shadow:none;padding:0;font-size:22px;font-style:italic;color:#ffd23d;text-shadow:2px 2px 0 #3b2400}
 #board.mini small{display:block;font-size:11px;font-style:normal;color:#ffe9a8;text-shadow:1px 1px 0 #000}
-#board .row{display:grid;grid-template-columns:10px minmax(0,1fr) auto 34px;gap:6px;align-items:center;white-space:nowrap}
+#board .row{display:grid;grid-template-columns:8px minmax(0,1fr) auto 28px;gap:5px;align-items:center;white-space:nowrap}
 #board .srv{width:7px;height:7px;background:var(--ball);visibility:hidden}
 #board .row.serving .srv{visibility:visible}
 #board .nm{color:var(--chalk);overflow:hidden;text-overflow:ellipsis}
 #board .sets{display:flex;gap:2px}
 #board .sets span{min-width:14px;text-align:center}
 #board .sets span.old{color:var(--led-dim)}
-#board .pts{text-align:right;color:#fff;background:#1a2558;padding:0 4px}
-#board .tag{font-size:9px;color:var(--dim);letter-spacing:.08em;margin-top:2px;white-space:nowrap;display:flex;gap:6px}
+#board .pts{text-align:right;color:#fff;background:#1a2558;padding:0 3px}
+#board .tag{font-size:8px;color:var(--dim);letter-spacing:.04em;margin-top:2px;white-space:nowrap;display:flex;gap:6px}
 #board .tag span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #board .tag b{flex:none;font-weight:inherit;color:var(--led)}
 .tbtn{pointer-events:auto;width:42px;height:42px;border-radius:6px;border:2px solid #2d3b80;background:rgba(8,12,34,.75);
@@ -400,7 +400,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 <script>
 'use strict';
 /* ================= constants ================= */
-const VERSION='v5.9';
+const VERSION='v6.0';
 const HL=11.885, SW=4.115, DW=5.485, SL=6.40, NETC=0.914, NETP=1.07, POST=6.40, G=9.8, BR=0.033;
 const SURF={
   hard:{name:'Hardcourt',e:.74,f:.84,court:[50,104,178],alt:[47,99,170],out:[58,124,84],out2:[54,117,79],line:[244,247,250],noise:7},
@@ -1209,12 +1209,12 @@ function humanPress(type,idx){if(!S||S.over||INTRO)return;const p=S.players[idx|
   press(p,type);}
 function humanRelease(type,idx){if(!S||S.over)return;const p=S.players[idx||0];if(!p||p.ai)return;if(p.charge&&p.charge.type===type)swingNow(p);}
 /* the swing starts when you let go; the ball must meet the racket inside the swing.
-   swing too early -> ball pulled across, too late -> pushed the other way / into the net, way off -> miss */
+   swing too early -> ball pulled across, too late -> pushed the other way / into the net, far too early -> a weaker shot; only a ball out of reach is missed */
 function swingNow(p){const c=p.charge;p.charge=null;if(S.state!=='rally')return;
   p.hand=handFor(p);p.armed={type:c.type,t:.3,age:0,hold:c.t,swing:true};p.gk=null;startAnim(p,guessStroke(p,c.type),1,.42);tryContact(p);}
 function tryContact(p){
   const a=p.armed;if(!a||!canHit(p))return;const b=S.ball,rel=(b.y-p.y)*p.side;
-  const err=a.age>.03?clamp((a.age-.1)/.16,-1,1):-clamp(.2+rel*.9,0,1);
+  const err=a.age>.03?clamp((a.age-.1)/.16,-1,.8):-clamp(.2+rel*.9,0,1);
   doHit(p,a.type,err,a.hold,true);p.armed=null;}
 function canHit(p){
   const b=S.ball;
@@ -1475,7 +1475,7 @@ function humanUpdate(p,dt){
   }
   const m=Math.hypot(dvx,dvy);if(m>sp){dvx*=sp/m;dvy*=sp/m;}
   // racket back / swinging with the ball close: the player plants the feet and only shuffles
-  if((p.charge||(p.armed&&p.armed.swing))&&S.state==='rally'&&b.vy*p.side>0){const tc=(p.y-b.y)/b.vy;if(tc<.6){dvx*=.45;dvy*=.45;}}
+  if((p.charge||(p.armed&&p.armed.swing))&&S.state==='rally'&&b.vy*p.side>0){const tc=(p.y-b.y)/b.vy;if(tc<.6&&Math.abs(b.x+b.vx*tc-p.x)<1.1){dvx*=.45;dvy*=.45;}}   // but keeps running while the ball is still too far away
   steer(p,dvx,dvy,dt);
 }
 function arrived(p){return !!p.spot&&Math.hypot(p.x-p.spot.x,p.y-p.spot.y)<.12;}
@@ -1505,7 +1505,9 @@ function update(dt){
       // holding on too long: the swing goes anyway once the ball is level with you (late)
       if(S.state==='rally'&&b.lastHitter!==p.side&&!b.held&&(b.y-p.y)*p.side>.15&&Math.abs(b.x-p.x)<reachOf(p))swingNow(p);
       if(S.state!=='rally'&&S.state!=='dead')p.charge=null;}
-    if(p.armed&&p.armed.swing){p.armed.age+=dt;tryContact(p);if(p.armed&&p.armed.age>=p.armed.t)p.armed=null;}
+    if(p.armed&&p.armed.swing){p.armed.age+=dt;tryContact(p);
+      // let go too early: the racket waits for the ball. The shot gets worse, but it is not a miss as long as the ball can be reached
+      const on=S.state==='rally'&&!b.held&&b.lastHitter!==p.side&&b.vy*p.side>0&&(b.y-p.y)*p.side<=1;if(p.armed&&p.armed.age>=p.armed.t&&!on)p.armed=null;}
     else if(p.armed){
       p.armed.t-=dt;
       if(p.armed.serve){
@@ -1640,7 +1642,8 @@ function updateBoard(){
     else txt=N[sc.p[s0]]+'-'+N[sc.p[1-s0]];
     html=txt+'<small>'+sc.g[0]+'-'+sc.g[1]+(sc.sets.length?' · sæt '+sc.won[0]+'-'+sc.won[1]:'')+'</small>';
     if(html!==S.boardKey){S.boardKey=html;$('#board').innerHTML=html;}return;}
-  const ns=S.cfg.sets||1;$('#board').style.setProperty('--ns',ns);
+  const ns=S.cfg.sets||1;if(!S.boardW){const c=document.createElement('canvas').getContext('2d');c.font='11px '+getComputedStyle($('#board')).fontFamily;
+    S.boardW=Math.max(156,Math.ceil(Math.min(98,Math.max(...[0,1].map(i=>c.measureText(nm(i).toUpperCase()).width+2)))+18+8+15+28+ns*16-2));$('#board').style.setProperty('--bw',S.boardW+'px');}
   for(const i of [1,0]){
     const q=sc.sets.map(s=>'<span class="old">'+s[i]+'</span>').concat('<span>'+sc.g[i]+'</span>').slice(0,ns);while(q.length<ns)q.push('<span></span>');const sets=q.join('');
     html+='<div class="row'+(S.server===i?' serving':'')+'"><span class="srv"></span><span class="nm">'+nm(i).toUpperCase()+'</span><span class="sets">'+sets+'</span><span class="pts">'+ptStr(i)+'</span></div>';
