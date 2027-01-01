@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tennis">
-<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.8)">
+<meta name="description" content="Tennis – 16-bit tennisspil til mobil og browser (v5.9)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Tennis v5.8</title>
+<title>Tennis v5.9</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,17 +40,21 @@ button:focus-visible{outline:2px solid var(--led);outline-offset:2px}
   padding-top:calc(var(--st) + 8px);padding-left:max(12px,var(--sl));padding-right:max(12px,var(--sr));
   display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #board{background:#05081a;border:2px solid #24306a;border-radius:4px;padding:5px 8px;
-  font-family:var(--f-pixel);font-size:12px;line-height:1.35;color:var(--led);font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #000a;min-width:0}
-#board.mini{background:none;border:none;box-shadow:none;padding:0;font-size:22px;font-style:italic;color:#ffd23d;text-shadow:2px 2px 0 #3b2400}
+  font-family:var(--f-pixel);font-size:12px;line-height:1.35;color:var(--led);font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #000a;box-sizing:border-box;flex:none;width:calc(196px + var(--ns,1)*16px);max-width:calc(100vw - 124px)}
+#hud.mid #board{max-width:calc(100vw - 80px)}
+#board.mini{width:auto;background:none;border:none;box-shadow:none;padding:0;font-size:22px;font-style:italic;color:#ffd23d;text-shadow:2px 2px 0 #3b2400}
 #board.mini small{display:block;font-size:11px;font-style:normal;color:#ffe9a8;text-shadow:1px 1px 0 #000}
-#board .row{display:grid;grid-template-columns:10px minmax(56px,auto) auto 34px;gap:6px;align-items:center;white-space:nowrap}
+#board .row{display:grid;grid-template-columns:10px minmax(0,1fr) auto 34px;gap:6px;align-items:center;white-space:nowrap}
 #board .srv{width:7px;height:7px;background:var(--ball);visibility:hidden}
 #board .row.serving .srv{visibility:visible}
-#board .nm{color:var(--chalk);overflow:hidden;text-overflow:ellipsis;max-width:96px}
-#board .sets{display:flex;gap:6px}
+#board .nm{color:var(--chalk);overflow:hidden;text-overflow:ellipsis}
+#board .sets{display:flex;gap:2px}
+#board .sets span{min-width:14px;text-align:center}
 #board .sets span.old{color:var(--led-dim)}
 #board .pts{text-align:right;color:#fff;background:#1a2558;padding:0 4px}
-#board .tag{font-size:9px;color:var(--dim);letter-spacing:.08em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#board .tag{font-size:9px;color:var(--dim);letter-spacing:.08em;margin-top:2px;white-space:nowrap;display:flex;gap:6px}
+#board .tag span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#board .tag b{flex:none;font-weight:inherit;color:var(--led)}
 .tbtn{pointer-events:auto;width:42px;height:42px;border-radius:6px;border:2px solid #2d3b80;background:rgba(8,12,34,.75);
   display:grid;place-items:center;font-family:var(--f-pixel);font-size:14px;color:var(--chalk)}
 .tbtn:active{transform:translateY(1px)}
@@ -396,7 +400,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 <script>
 'use strict';
 /* ================= constants ================= */
-const VERSION='v5.8';
+const VERSION='v5.9';
 const HL=11.885, SW=4.115, DW=5.485, SL=6.40, NETC=0.914, NETP=1.07, POST=6.40, G=9.8, BR=0.033;
 const SURF={
   hard:{name:'Hardcourt',e:.74,f:.84,court:[50,104,178],alt:[47,99,170],out:[58,124,84],out2:[54,117,79],line:[244,247,250],noise:7},
@@ -1626,7 +1630,7 @@ function ptStr(i){const sc=S.sc;if(sc.tb)return String(sc.p[i]);const N=['0','15
 function updateBoard(){
   if(!S||S.mode!=='play')return;
   if(S.train){const T=S.train,d=DRILLS[T.kind],v=T.kind==='rally'?T.streak:T.hits+(T.kind==='corner'&&T.res?1:0);
-    const html='<div class="row"><span class="srv"></span><span class="nm">'+d.name.toUpperCase()+'</span><span class="sets"><span>'+Math.min(T.done+(T.kind==='rally'?1:0),d.n)+'/'+d.n+'</span></span><span class="pts">'+v+'</span></div><div class="tag">TRÆNING'+(T.kind==='rally'?' · BEDSTE '+T.best:'')+'</div>';
+    const html='<div class="row"><span class="srv"></span><span class="nm">'+d.name.toUpperCase()+'</span><span class="sets"><span>'+Math.min(T.done+(T.kind==='rally'?1:0),d.n)+'/'+d.n+'</span></span><span class="pts">'+v+'</span></div><div class="tag"><span>TRÆNING'+(T.kind==='rally'?' · BEDSTE '+T.best:'')+'</span></div>';
     if(html!==S.boardKey){S.boardKey=html;$('#board').innerHTML=html;}return;}
   const sc=S.sc;let html='';
   $('#board').classList.toggle('mini',CFG.board==='mini');
@@ -1636,11 +1640,12 @@ function updateBoard(){
     else txt=N[sc.p[s0]]+'-'+N[sc.p[1-s0]];
     html=txt+'<small>'+sc.g[0]+'-'+sc.g[1]+(sc.sets.length?' · sæt '+sc.won[0]+'-'+sc.won[1]:'')+'</small>';
     if(html!==S.boardKey){S.boardKey=html;$('#board').innerHTML=html;}return;}
+  const ns=S.cfg.sets||1;$('#board').style.setProperty('--ns',ns);
   for(const i of [1,0]){
-    const sets=sc.sets.map(s=>'<span class="old">'+s[i]+'</span>').join('')+'<span>'+sc.g[i]+'</span>';
+    const q=sc.sets.map(s=>'<span class="old">'+s[i]+'</span>').concat('<span>'+sc.g[i]+'</span>').slice(0,ns);while(q.length<ns)q.push('<span></span>');const sets=q.join('');
     html+='<div class="row'+(S.server===i?' serving':'')+'"><span class="srv"></span><span class="nm">'+nm(i).toUpperCase()+'</span><span class="sets">'+sets+'</span><span class="pts">'+ptStr(i)+'</span></div>';
   }
-  html+='<div class="tag">'+(S.cfg.tourName?S.cfg.tourName.toUpperCase()+' · '+RNAMES[S.cfg.round].toUpperCase():(SURF[S.surface].name+' · '+placeOf(S.venue)).toUpperCase())+(sc.tb?' · TIEBREAK':'')+(S.serveNo===2&&S.state!=='rally'?' · 2. SERV':'')+'</div>';
+  html+='<div class="tag"><span>'+(S.cfg.tourName?S.cfg.tourName.toUpperCase()+' · '+RNAMES[S.cfg.round].toUpperCase():(SURF[S.surface].name+' · '+placeOf(S.venue)).toUpperCase())+'</span><b>'+(S.serveNo===2&&S.state!=='rally'?'2. SERV':sc.tb?'TIEBREAK':'')+'</b></div>';
   if(html!==S.boardKey){S.boardKey=html;$('#board').innerHTML=html;}
 }
 
