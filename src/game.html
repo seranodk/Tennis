@@ -1,4 +1,4 @@
-<title>Tennis v6.0</title>
+<title>Tennis v6.1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -383,7 +383,7 @@ h3{font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--di
 <script>
 'use strict';
 /* ================= constants ================= */
-const VERSION='v6.0';
+const VERSION='v6.1';
 const HL=11.885, SW=4.115, DW=5.485, SL=6.40, NETC=0.914, NETP=1.07, POST=6.40, G=9.8, BR=0.033;
 const SURF={
   hard:{name:'Hardcourt',e:.74,f:.84,court:[50,104,178],alt:[47,99,170],out:[58,124,84],out2:[54,117,79],line:[244,247,250],noise:7},
@@ -1433,6 +1433,10 @@ function aiUpdate(p,dt){
 }
 
 /* ================= human ================= */
+/* where and how high the ball is when it gets to this line across the court */
+function crossAt(y){const b=S.ball,sd=Math.sign(b.vy),c=simCopy(b);if((y-c.y)*sd<=0)return {x:c.x,z:c.z,n:c.bounces,t:0,s:b.serve};
+  for(let i=1;i<200;i++){stepBall(c,1/60,null,S.surface);if(c.bounces>=2||c.vy*sd<=0)return null;if((y-c.y)*sd<=0)return {x:c.x,z:c.z,n:c.bounces,t:i/60,s:b.serve};}return null;}
+const hittable=q=>q.n<2&&q.z>.12&&q.z<2.9&&!(q.s&&q.n===0);
 function humanUpdate(p,dt){
   const b=S.ball,sp=moveSpeed(p);
   if(S.state==='serve_ready'&&S.players[S.server]===p){
@@ -1457,8 +1461,21 @@ function humanUpdate(p,dt){
     moveTo(p,clamp(b.x*.3,-2,2),p.y<-8?-(HL+.6):p.y,dt,.8);return;
   }
   const m=Math.hypot(dvx,dvy);if(m>sp){dvx*=sp/m;dvy*=sp/m;}
-  // racket back / swinging with the ball close: the player plants the feet and only shuffles
-  if((p.charge||(p.armed&&p.armed.swing))&&S.state==='rally'&&b.vy*p.side>0){const tc=(p.y-b.y)/b.vy;if(tc<.6&&Math.abs(b.x+b.vx*tc-p.x)<1.1){dvx*=.45;dvy*=.45;}}   // but keeps running while the ball is still too far away
+  // A shot is under way: now the stick aims. It can adjust the position, but never take the player away from a ball he can reach
+  if((p.charge||(p.armed&&p.armed.swing))&&S.state==='rally'&&!b.held&&b.lastHitter!==p.side&&b.vy*p.side>0){
+    const now=crossAt(p.y),here=now&&hittable(now),pl=planContact(p,true),tc=now?now.t:(p.y-b.y)/b.vy;
+    if(here||pl){
+      const bx=here?now.x:pl.bx,Z=Math.min(1.1,reachOf(p)-.35),off=bx-p.x;
+      if(tc<.6&&Math.abs(off)<Z){dvx*=.45;dvy*=.45;}
+      // sideways
+      const room=off>0?off-Z:off+Z,out=Math.abs(off)>Z;
+      if(out){if(dvx*off<=0||CFG.assist>0)dvx=Math.sign(off)*Math.min(sp,Math.max(Math.abs(room)*14,1.2));}
+      else{const lo=(bx-Z-p.x)/dt,hi=(bx+Z-p.x)/dt;dvx=clamp(dvx,lo*.12,hi*.12);}
+      // forward and back: only where the ball still comes at a height he can hit
+      if(here){if(Math.abs(dvy)>.05){const q=crossAt(p.y+Math.sign(dvy)*.45);if(!q||!hittable(q))dvy=0;}}
+      else if(pl)dvy=clamp((pl.y-p.y)*12,-sp,sp);
+      const m2=Math.hypot(dvx,dvy);if(m2>sp){dvx*=sp/m2;dvy*=sp/m2;}
+    }}
   steer(p,dvx,dvy,dt);
 }
 function arrived(p){return !!p.spot&&Math.hypot(p.x-p.spot.x,p.y-p.spot.y)<.12;}
